@@ -129,7 +129,7 @@ On Craft 5, `record-rule` on the `robuust` MCP server records a project rule the
 
 - Guidelines live in `resources/boost/guidelines` (Laravel and Craft 6) and `resources/craft5/guidelines`. `core.md` is shared by both routes.
 - Skills live in `resources/boost/skills` and `resources/craft5/skills`. Edit them here, never in a project's `.agents/skills` or `.claude/skills`; the next sync overwrites those copies.
-- New conventions from `inertia-best-practices` come in as pull requests to this repository.
+- New conventions from `inertia-best-practices` and `laravel-seeding-patterns` come in as pull requests to this repository.
 - Guidelines select their stack with Blade conditions on `Robuust\Boost\Stack::current()`; Boost drops a guideline that renders empty. Skills select their stack through `boost.skills.exclude`, set by the service provider. A skill in `resources/boost/skills` that applies to every stack, such as `a11y`, also goes in `Craft5Sync::SHARED_SKILLS`, so Craft 5 projects get it too.
 
 ## Development
