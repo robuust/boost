@@ -23,7 +23,7 @@ final class McpServer
 {
     public const NAME = 'robuust';
 
-    public const VERSION = '0.1.0';
+    public const VERSION = '0.2.0';
 
     public const INSTRUCTIONS = 'Documentation search and rule recording for this project. Use search-craft-docs for a concrete Craft CMS, Yii or Craft/Twig API question, and search-tailwind-docs for a concrete Tailwind CSS v4 question. Call neither when repository evidence is enough. Use record-rule only when the user explicitly asks to record a project rule. Read project rules from .ai/rules/index.md as AGENTS.md describes.';
 
