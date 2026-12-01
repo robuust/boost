@@ -5,6 +5,7 @@
 ### Fixed
 
 - Docs search excerpts keep code examples whole instead of cutting them off mid-block, and skip a code block that ends before the match.
+- The generated `.ai/rules/index.md` tells agents to read every rule file whose glob matches a path, matching Laravel Boost's `boost:index-rules` again.
 
 ## 0.1.0 (2026-11-25)
 
