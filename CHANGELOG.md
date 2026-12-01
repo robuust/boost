@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+
+- `record-rule` on the `robuust` MCP server for Craft 5, recording project rules in `.ai/rules` the way Laravel Boost's `record-rule` does and regenerating the index.
+
+### Changed
+
+- `infer-craft-conventions` and the Craft 5 guideline record rules through `record-rule` instead of writing rule files by hand.
+
 ### Fixed
 
 - Docs search excerpts keep code examples whole instead of cutting them off mid-block, and skip a code block that ends before the match.
