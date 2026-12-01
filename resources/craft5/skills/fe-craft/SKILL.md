@@ -10,7 +10,7 @@ Before acting on a path, open `.ai/rules/index.md`, read every rule file whose g
 - Match the project’s template composition and asset pipeline instead of imposing a new structure.
 - Keep component inputs and rendered states explicit; required CMS content is a contract, not fallback-copy territory.
 - Use translation APIs consistently with existing template and module code.
-- Preserve semantic HTML, keyboard access, focus states, and accessible names.
+- Preserve semantic HTML, keyboard access, focus states, and accessible names. Follow the `a11y` skill for the scope of accessibility work.
 - Use Turbo and Stimulus only according to the project’s established endpoint and DOM contracts.
 - For a concrete Craft CMS, Yii, or Craft/Twig API question, call `search-craft-docs` on the `robuust` MCP server with a targeted query.
 - Use `search-tailwind-docs` only for a separate Tailwind CSS v4 syntax or recommendation question. Call both only when the task genuinely spans both surfaces, and call neither when repository evidence is sufficient.

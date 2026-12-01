@@ -13,10 +13,10 @@ Workflow skills (git, pull requests, reviews) are not part of this package; they
 
 | Stack | Route | Guidelines | Skills | Docs tools |
 | --- | --- | --- | --- | --- |
-| Laravel + Inertia + Vue | Laravel Boost extension | core, Inertia | `inertia-best-practices`, `inertia-patterns`, `design-slice-inertia`, `vue-vitest-coverage`, `laravel-seeding-patterns` | Boost's `search-docs` |
-| Laravel without Inertia | Laravel Boost extension | core | `laravel-seeding-patterns` | Boost's `search-docs` |
-| Craft 6 (beta) | Laravel Boost extension | core, Craft 6 (beta), Inertia only when the project requires `inertiajs/inertia-laravel` itself | `laravel-seeding-patterns`, the Inertia skills only with Inertia | `search-craft-docs` on Boost's MCP server |
-| Craft 5 | `vendor/bin/robuust-agents sync` | core, Craft 5 | `fe-craft`, `be-craft`, `hotwired-patterns-craft`, `tailwind-patterns-twig`, `seo-patterns-craft`, `gtm-patterns-craft`, `infer-craft-conventions` | `search-craft-docs` and `search-tailwind-docs` on the `robuust` MCP server |
+| Laravel + Inertia + Vue | Laravel Boost extension | core, Inertia | `a11y`, `inertia-best-practices`, `inertia-patterns`, `design-slice-inertia`, `vue-vitest-coverage`, `laravel-seeding-patterns` | Boost's `search-docs` |
+| Laravel without Inertia | Laravel Boost extension | core | `a11y`, `laravel-seeding-patterns` | Boost's `search-docs` |
+| Craft 6 (beta) | Laravel Boost extension | core, Craft 6 (beta), Inertia only when the project requires `inertiajs/inertia-laravel` itself | `a11y`, `laravel-seeding-patterns`, the Inertia skills only with Inertia | `search-craft-docs` on Boost's MCP server |
+| Craft 5 | `vendor/bin/robuust-agents sync` | core, Craft 5 | `a11y`, `fe-craft`, `be-craft`, `hotwired-patterns-craft`, `tailwind-patterns-twig`, `seo-patterns-craft`, `gtm-patterns-craft`, `infer-craft-conventions` | `search-craft-docs` and `search-tailwind-docs` on the `robuust` MCP server |
 
 A Laravel project gets no Craft content. Selected packages that ship `resources/boost/skills` (for example `@robuust-digital/vue-components`) add their own skills on every stack.
 
@@ -121,7 +121,7 @@ The `robuust` MCP server uses the official PHP MCP SDK, speaks protocol `2025-06
 - Guidelines live in `resources/boost/guidelines` (Laravel and Craft 6) and `resources/craft5/guidelines`. `core.md` is shared by both routes.
 - Skills live in `resources/boost/skills` and `resources/craft5/skills`. Edit them here, never in a project's `.agents/skills` or `.claude/skills`; the next sync overwrites those copies.
 - New conventions from `inertia-best-practices` come in as pull requests to this repository.
-- Guidelines select their stack with Blade conditions on `Robuust\Boost\Stack::current()`; Boost drops a guideline that renders empty. Skills select their stack through `boost.skills.exclude`, set by the service provider.
+- Guidelines select their stack with Blade conditions on `Robuust\Boost\Stack::current()`; Boost drops a guideline that renders empty. Skills select their stack through `boost.skills.exclude`, set by the service provider. A skill in `resources/boost/skills` that applies to every stack, such as `a11y`, also goes in `Craft5Sync::SHARED_SKILLS`, so Craft 5 projects get it too.
 
 ## Development
 

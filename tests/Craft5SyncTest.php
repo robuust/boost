@@ -39,6 +39,8 @@ final class Craft5SyncTest extends TestCase
         self::assertIsArray($manifest);
         self::assertContains('vue-components-mcp', $manifest['skills']);
         self::assertContains('infer-craft-conventions', $manifest['skills']);
+        self::assertContains('a11y', $manifest['skills'], 'shared Boost skills are synced');
+        self::assertNotContains('design-slice-inertia', $manifest['skills'], 'other Boost skills are not');
 
         self::assertTrue(is_link($root.'/.claude/skills'), 'Claude Code reads the Codex skills through a symlink');
         self::assertSame('../.agents/skills', readlink($root.'/.claude/skills'));
