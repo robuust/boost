@@ -8,7 +8,8 @@ use Robuust\Boost\Stack;
 use Robuust\Boost\Support\Json;
 
 /**
- * Runs `php artisan boost:update` behind the package guard.
+ * Runs `php artisan boost:update` behind the package guard. With Claude Code and Codex, it then
+ * points `.claude/skills` at `.agents/skills`, so the project holds one copy of Boost's skills.
  */
 final class BoostSync
 {
@@ -94,6 +95,17 @@ final class BoostSync
             self::retireCraft5($stack);
         }
 
+        $linkClaudeSkills = self::sharesSkills($stack);
+        if ($linkClaudeSkills) {
+            try {
+                self::assertNoOwnClaudeSkills($stack);
+            } catch (\RuntimeException $exception) {
+                $before?->restore();
+
+                throw $exception;
+            }
+        }
+
         // Boost registers its commands only in a local or debug environment, and never in tests.
         $exit = $this->runner->run(
             [PHP_BINARY, 'artisan', 'boost:update', '--no-interaction'],
@@ -107,6 +119,10 @@ final class BoostSync
             if (0 === $exit) {
                 throw new \RuntimeException('php artisan boost:update wrote no <laravel-boost-guidelines> block to AGENTS.md, so the Craft 5 agent files were put back. Check the agents and guidelines in boost.json, then run the sync again.');
             }
+        }
+
+        if (0 === $exit && $linkClaudeSkills) {
+            self::linkClaudeSkills($stack);
         }
 
         return $exit;
@@ -169,6 +185,60 @@ final class BoostSync
         foreach (array_keys(Craft5Sync::SKILL_DIRECTORIES) as $agent) {
             Craft5Sync::planRetire($stack, $changes, $agent);
         }
+        $changes->apply();
+    }
+
+    /**
+     * Whether Claude Code and Codex both get Boost's skills at their default paths. Boost writes
+     * the same skills to each, so `.claude/skills` can point at `.agents/skills`.
+     */
+    private static function sharesSkills(Stack $stack): bool
+    {
+        $agents = self::agents($stack);
+
+        return \in_array('claude_code', $agents, true)
+            && \in_array('codex', $agents, true)
+            && !\in_array('skills_path', self::pathOverrides($stack), true);
+    }
+
+    /**
+     * Stop before Boost runs when a real `.claude/skills` holds skills that neither Boost nor
+     * `.agents/skills` provides, so linking the directory loses nothing hand-written.
+     */
+    private static function assertNoOwnClaudeSkills(Stack $stack): void
+    {
+        $claude = Craft5Sync::SKILL_DIRECTORIES['claude_code'];
+        $codex = Craft5Sync::SKILL_DIRECTORIES['codex'];
+        $path = $stack->path($claude);
+
+        if (!is_dir($path) || is_link($path)) {
+            return;
+        }
+
+        $skills = self::config($stack)['skills'] ?? [];
+        $own = array_values(array_diff(
+            Filesystem::entries($path),
+            Filesystem::entries($stack->path($codex)),
+            \is_array($skills) ? $skills : [],
+        ));
+
+        if ([] !== $own) {
+            throw new \RuntimeException(\sprintf('%s holds skills that Boost did not write: %s. Move them to %s, then run the sync again. boost:update did not run.', $claude, implode(', ', $own), $codex));
+        }
+    }
+
+    /**
+     * Replace the copy Boost wrote to `.claude/skills` with a symlink to `.agents/skills`, so the
+     * project holds one copy. Boost writes through the symlink on later updates.
+     */
+    private static function linkClaudeSkills(Stack $stack): void
+    {
+        if (!is_dir($stack->path(Craft5Sync::SKILL_DIRECTORIES['codex']))) {
+            return;
+        }
+
+        $changes = new Changeset($stack->root());
+        $changes->link(Craft5Sync::SKILL_DIRECTORIES['claude_code'], Craft5Sync::CLAUDE_SKILLS_LINK);
         $changes->apply();
     }
 

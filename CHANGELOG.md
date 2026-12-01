@@ -1,16 +1,19 @@
 # Changelog
 
-## Unreleased
-
-### Fixed
-
-- Docs search excerpts keep code examples whole instead of cutting them off mid-block, and skip a code block that ends before the match.
-
 ## 0.2.0 (2026-12-01)
 
 ### Added
 
 - An `a11y` skill on every stack: accessibility stays native-first and within the requested scope, with plugins and extra ARIA or interaction logic only on explicit request.
+
+### Changed
+
+- Craft 5 routes element queries in templates to `fe-craft`, which now asks to eager-load every relation a template's partials render and to order date lists explicitly in structure sections.
+
+### Fixed
+
+- `sync` on Laravel and Craft 6 links `.claude/skills` to `.agents/skills` when Claude Code and Codex are both selected, so Claude Code gets the project skills from the one committed copy.
+- Docs search excerpts keep code examples whole instead of cutting them off mid-block, and skip a code block that ends before the match.
 
 ## 0.1.0 (2026-11-25)
 

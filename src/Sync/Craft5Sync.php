@@ -119,15 +119,12 @@ final class Craft5Sync
     }
 
     /**
-     * Whether an earlier Craft 5 sync left generated skills behind for any agent.
+     * Whether an earlier Craft 5 sync left generated skills behind for any agent. The `.claude/skills`
+     * symlink is no sign of it: the Boost route writes the same link, and a Craft 5 sync that writes
+     * it also leaves a manifest in `.agents/skills`.
      */
     public static function hasOutput(Stack $stack): bool
     {
-        $claudeSkills = $stack->path(self::SKILL_DIRECTORIES['claude_code']);
-        if (is_link($claudeSkills) && self::CLAUDE_SKILLS_LINK === readlink($claudeSkills)) {
-            return true;
-        }
-
         foreach (self::SKILL_DIRECTORIES as $directory) {
             if (is_file($stack->path($directory.'/'.self::MANIFEST))) {
                 return true;
