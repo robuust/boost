@@ -5,15 +5,18 @@
 ### Added
 
 - An `a11y` skill on every stack: accessibility stays native-first and within the requested scope, with plugins and extra ARIA or interaction logic only on explicit request.
+- `record-rule` on the `robuust` MCP server for Craft 5, recording project rules in `.ai/rules` the way Laravel Boost's `record-rule` does and regenerating the index.
 
 ### Changed
 
 - Craft 5 routes element queries in templates to `fe-craft`, which now asks to eager-load every relation a template's partials render and to order date lists explicitly in structure sections.
+- `infer-craft-conventions` and the Craft 5 guideline record rules through `record-rule` instead of writing rule files by hand.
 
 ### Fixed
 
 - `sync` on Laravel and Craft 6 links `.claude/skills` to `.agents/skills` when Claude Code and Codex are both selected, so Claude Code gets the project skills from the one committed copy.
 - Docs search excerpts keep code examples whole instead of cutting them off mid-block, and skip a code block that ends before the match.
+- The generated `.ai/rules/index.md` tells agents to read every rule file whose glob matches a path, matching Laravel Boost's `boost:index-rules` again.
 
 ## 0.1.0 (2026-11-25)
 

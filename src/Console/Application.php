@@ -6,6 +6,7 @@ use Robuust\Boost\Docs\CraftDocs;
 use Robuust\Boost\Docs\DocsSearch;
 use Robuust\Boost\Mcp\McpServer;
 use Robuust\Boost\Rules\LegacyRules;
+use Robuust\Boost\Rules\RuleRecorder;
 use Robuust\Boost\Rules\RulesIndex;
 use Robuust\Boost\Stack;
 use Robuust\Boost\Sync\BoostSync;
@@ -27,7 +28,8 @@ final class Application
           sync [--check]   Generate the project's agent files. On Laravel and Craft 6 this
                            runs `php artisan boost:update`; on Craft 5 it writes them itself.
                            --check writes nothing and exits 1 when the output would change.
-          mcp              Run the docs search MCP server over stdio (Craft 5).
+          mcp              Run the robuust MCP server over stdio (Craft 5): docs search
+                           and record-rule.
           index-rules      Regenerate .ai/rules/index.md.
 
         Options:
@@ -170,7 +172,7 @@ final class Application
         $configured = Craft5Config::load($stack->root())->docsBaseUrl;
         $docs = new DocsSearch($stack, new CraftDocs(CraftDocs::baseUrl($configured)));
 
-        (new McpServer($docs))->run();
+        (new McpServer($docs, new RuleRecorder($stack->root())))->run();
 
         return 0;
     }

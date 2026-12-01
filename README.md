@@ -4,7 +4,7 @@ Robuust's project layer for coding agents. One Composer package gives Laravel, C
 
 - **Guidelines** in a generated block in `AGENTS.md`, including the test authorization rule. A root `CLAUDE.md` imports `@AGENTS.md`, so Claude Code reads the same file.
 - **Stack skills** in `.agents/skills` (Codex) and `.claude/skills` (Claude Code; a symlink to `.agents/skills` when both agents are selected).
-- **Project rules** in Boost's `.ai/rules` format, with a generated `.ai/rules/index.md`.
+- **Project rules** in Boost's `.ai/rules` format, with a generated `.ai/rules/index.md`, recorded through a `record-rule` MCP tool: Boost's own on Laravel and Craft 6, the `robuust` server's on Craft 5.
 - **Docs search** for Craft CMS (5 and 6) and Tailwind CSS 4, as MCP tools.
 
 Workflow skills (git, pull requests, reviews) are not part of this package; they ship as the `robuust` plugin from the `robuust-agents` marketplace.
@@ -16,7 +16,7 @@ Workflow skills (git, pull requests, reviews) are not part of this package; they
 | Laravel + Inertia + Vue | Laravel Boost extension | core, Inertia | `a11y`, `inertia-best-practices`, `inertia-patterns`, `design-slice-inertia`, `vue-vitest-coverage`, `laravel-seeding-patterns` | Boost's `search-docs` |
 | Laravel without Inertia | Laravel Boost extension | core | `a11y`, `laravel-seeding-patterns` | Boost's `search-docs` |
 | Craft 6 (beta) | Laravel Boost extension | core, Craft 6 (beta), Inertia only when the project requires `inertiajs/inertia-laravel` itself | `a11y`, `laravel-seeding-patterns`, the Inertia skills only with Inertia | `search-craft-docs` on Boost's MCP server |
-| Craft 5 | `vendor/bin/robuust-agents sync` | core, Craft 5 | `a11y`, `fe-craft`, `be-craft`, `hotwired-patterns-craft`, `tailwind-patterns-twig`, `seo-patterns-craft`, `gtm-patterns-craft`, `infer-craft-conventions` | `search-craft-docs` and `search-tailwind-docs` on the `robuust` MCP server |
+| Craft 5 | `vendor/bin/robuust-agents sync` | core, Craft 5 | `a11y`, `fe-craft`, `be-craft`, `hotwired-patterns-craft`, `tailwind-patterns-twig`, `seo-patterns-craft`, `gtm-patterns-craft`, `infer-craft-conventions` | `search-craft-docs`, `search-tailwind-docs` and `record-rule` on the `robuust` MCP server |
 
 A Laravel project gets no Craft content. Selected packages that ship `resources/boost/skills` (for example `@robuust-digital/vue-components`) add their own skills on every stack.
 
@@ -84,8 +84,8 @@ Removing an agent from `robuust-agents.json` removes what the sync generated for
 | --- | --- |
 | `vendor/bin/robuust-agents sync` | Checks that every selected package is installed, then runs `php artisan boost:update` (Laravel, Craft 6) or writes the Craft 5 layout. |
 | `vendor/bin/robuust-agents sync --check` | Runs the same sync without leaving changes and exits 1 when the generated files would change. |
-| `vendor/bin/robuust-agents mcp` | Runs the docs search MCP server over stdio (Craft 5). |
-| `vendor/bin/robuust-agents index-rules` | Regenerates `.ai/rules/index.md` in Boost's format, migrating a legacy `craft_twig_rules` index first. |
+| `vendor/bin/robuust-agents mcp` | Runs the `robuust` MCP server over stdio (Craft 5): docs search and `record-rule`. |
+| `vendor/bin/robuust-agents index-rules` | Regenerates `.ai/rules/index.md` in Boost's format, migrating a legacy `craft_twig_rules` index first. Needed only after editing rule files by hand. |
 
 All commands take `--root=<path>` to work on another directory.
 
@@ -116,6 +116,14 @@ The default base URL is `https://craft-llms.netlify.app`. Override it with the `
 Tailwind CSS 4 docs come from the official `tailwindlabs/tailwindcss.com` source, pinned to the commit they were read at. The tool refuses projects whose Tailwind major is not 4.
 
 The `robuust` MCP server uses the official PHP MCP SDK, speaks protocol `2025-06-18` and always returns `structuredContent` as an object.
+
+## Recording rules
+
+On Craft 5, `record-rule` on the `robuust` MCP server records a project rule the way Laravel Boost's `record-rule` does, so a project records rules the same way before and after its move to Craft 6. It takes the same `glob`, `title` and `note`, and Boost's description with Craft example globs: agents call it only when the user asks for a rule.
+
+- A rule joins the file in `.ai/rules` whose `paths:` is exactly its glob. Otherwise the tool creates a file named after the glob's last directory, such as `.ai/rules/components.md` for `templates/_components/**`. When that name is taken it tries more of the glob's directories (`src/css/**` becomes `src-css.md`), and only then adds a `-2` suffix.
+- Each rule is appended as `## <title>` with the note, and `.ai/rules/index.md` is regenerated. A legacy `craft_twig_rules` index is migrated first, as `index-rules` does.
+- Files in `.ai/rules/boost/` are never written to.
 
 ## Changing guidelines and skills
 
