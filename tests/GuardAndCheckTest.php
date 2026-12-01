@@ -66,6 +66,56 @@ final class GuardAndCheckTest extends TestCase
         self::assertSame(['APP_ENV' => 'local'], $runner->commands[0]['env']);
     }
 
+    public function testBoostSyncLinksClaudeSkillsToCodexSkills(): void
+    {
+        $root = $this->project('laravel');
+        $this->write($root.'/vendor/robuust/boost/composer.json', '{}');
+        $runner = new RecordingRunner(self::boostWritesSkills());
+
+        $result = $this->cli(['sync', '--root='.$root], $runner);
+
+        self::assertSame(0, $result['exit'], $result['stderr']);
+        self::assertTrue(is_link($root.'/.claude/skills'), 'Claude Code reads the Codex skills through a symlink');
+        self::assertSame('../.agents/skills', readlink($root.'/.claude/skills'));
+        self::assertFileExists($root.'/.claude/skills/laravel-best-practices/SKILL.md');
+
+        $again = $this->cli(['sync', '--root='.$root], $runner);
+
+        self::assertSame(0, $again['exit'], $again['stderr']);
+        self::assertSame('../.agents/skills', readlink($root.'/.claude/skills'), 'Boost writes through the symlink');
+
+        $check = $this->cli(['sync', '--check', '--root='.$root], $runner);
+
+        self::assertSame(0, $check['exit'], $check['stderr']);
+    }
+
+    public function testBoostSyncKeepsClaudeSkillsWithoutCodex(): void
+    {
+        $root = $this->project('laravel');
+        $this->write($root.'/boost.json', '{"agents": ["claude_code"], "packages": ["robuust/boost"], "skills": []}');
+        $this->write($root.'/vendor/robuust/boost/composer.json', '{}');
+
+        self::assertSame(0, $this->cli(['sync', '--root='.$root], new RecordingRunner(self::boostWritesSkills()))['exit']);
+
+        self::assertFalse(is_link($root.'/.claude/skills'));
+        self::assertFileExists($root.'/.claude/skills/laravel-best-practices/SKILL.md');
+    }
+
+    public function testHandWrittenClaudeSkillStopsTheBoostSync(): void
+    {
+        $root = $this->project('laravel');
+        $this->write($root.'/vendor/robuust/boost/composer.json', '{}');
+        $this->write($root.'/.claude/skills/my-own-skill/SKILL.md', "hand-written\n");
+        $runner = new RecordingRunner(self::boostWritesSkills());
+
+        $result = $this->cli(['sync', '--root='.$root], $runner);
+
+        self::assertSame(1, $result['exit']);
+        self::assertStringContainsString('.claude/skills holds skills that Boost did not write: my-own-skill. Move them to .agents/skills', $result['stderr']);
+        self::assertSame([], $runner->commands, 'boost:update does not run');
+        self::assertFalse(is_link($root.'/.claude/skills'));
+    }
+
     public function testBoostSyncRemovesTheCraft5Block(): void
     {
         $root = $this->project('craft6');
@@ -121,7 +171,7 @@ final class GuardAndCheckTest extends TestCase
         self::assertDirectoryDoesNotExist($root.'/.agents/skills/fe-craft');
         self::assertFileDoesNotExist($root.'/.agents/skills/.robuust-agents-manifest.json');
         self::assertFileExists($root.'/.agents/skills/my-own-skill/SKILL.md', 'hand-written skills stay');
-        self::assertFalse(is_link($root.'/.claude/skills'), 'Boost gets a real Claude skills directory');
+        self::assertSame('../.agents/skills', readlink($root.'/.claude/skills'), 'Claude Code keeps reading the Codex skills');
         self::assertSame(['other' => ['command' => 'other']], json_decode((string) file_get_contents($root.'/.mcp.json'), true)['mcpServers']);
         self::assertSame("[mcp_servers.other]\ncommand = \"other\"\n", file_get_contents($root.'/.codex/config.toml'));
     }
@@ -190,6 +240,7 @@ final class GuardAndCheckTest extends TestCase
     public function testBoostCheckRestoresModesAndDirectories(): void
     {
         $root = $this->project('laravel');
+        $this->write($root.'/boost.json', '{"agents": ["claude_code", "codex"], "packages": ["robuust/boost"], "skills": ["tool", "empty"]}');
         $this->write($root.'/vendor/robuust/boost/composer.json', '{}');
         $this->write($root.'/.claude/skills/tool/SKILL.md', "skill\n");
         $this->write($root.'/.claude/skills/tool/scripts/run.sh', "#!/bin/sh\n");
@@ -341,6 +392,19 @@ final class GuardAndCheckTest extends TestCase
 
         self::assertSame(1, $result['exit']);
         self::assertStringContainsString('Unsupported project', $result['stderr']);
+    }
+
+    /**
+     * A `boost:update` that writes one skill per agent, through a symlinked skills directory too.
+     */
+    private static function boostWritesSkills(): \Closure
+    {
+        return static function (string $cwd): void {
+            foreach (['.agents/skills', '.claude/skills'] as $directory) {
+                Filesystem::ensureDirectory($cwd.'/'.$directory.'/laravel-best-practices');
+                file_put_contents($cwd.'/'.$directory.'/laravel-best-practices/SKILL.md', "skill\n");
+            }
+        };
     }
 
     /**

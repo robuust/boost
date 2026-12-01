@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-01)
 
 ### Fixed
 
+- `sync` on Laravel and Craft 6 links `.claude/skills` to `.agents/skills` when Claude Code and Codex are both selected, so Claude Code gets the project skills from the one committed copy.
 - Docs search excerpts keep code examples whole instead of cutting them off mid-block, and skip a code block that ends before the match.
 
 ## 0.1.0 (2026-11-25)
