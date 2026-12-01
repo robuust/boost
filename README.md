@@ -3,7 +3,7 @@
 Robuust's project layer for coding agents. One Composer package gives Laravel, Craft 6 and Craft 5 projects the same agent setup for Codex and Claude Code:
 
 - **Guidelines** in a generated block in `AGENTS.md`, including the test authorization rule. A root `CLAUDE.md` imports `@AGENTS.md`, so Claude Code reads the same file.
-- **Stack skills** in `.agents/skills` (Codex) and `.claude/skills` (Claude Code; on Craft 5 a symlink to `.agents/skills`).
+- **Stack skills** in `.agents/skills` (Codex) and `.claude/skills` (Claude Code; a symlink to `.agents/skills` when both agents are selected).
 - **Project rules** in Boost's `.ai/rules` format, with a generated `.ai/rules/index.md`, recorded through a `record-rule` MCP tool: Boost's own on Laravel and Craft 6, the `robuust` server's on Craft 5.
 - **Docs search** for Craft CMS (5 and 6) and Tailwind CSS 4, as MCP tools.
 
@@ -46,10 +46,11 @@ No credentials are needed, also not in Docker builds or CI. Without a GitHub tok
 1. `composer require --dev robuust/boost` (with the repository above). `laravel/boost` must be installed too.
 2. Make sure the root `CLAUDE.md` imports `@AGENTS.md`. Create it with just that line if the project has none.
 3. Run `php artisan boost:install` and select Codex, Claude Code and `robuust/boost`. To do it without prompts, put `"agents": ["claude_code", "codex"]` and `"robuust/boost"` under `packages` in `boost.json`, then run `php artisan boost:install --no-interaction --guidelines --skills --mcp`.
-4. Replace any `@php artisan boost:update` in the Composer `post-update-cmd` with `vendor/bin/robuust-agents sync`.
-5. Commit `boost.json`, `AGENTS.md`, `CLAUDE.md`, the skills directories and the MCP config.
+4. Run `vendor/bin/robuust-agents sync`. With Claude Code and Codex, it replaces the copy `boost:install` wrote to `.claude/skills` with a symlink to `../.agents/skills`.
+5. Replace any `@php artisan boost:update` in the Composer `post-update-cmd` with `vendor/bin/robuust-agents sync`.
+6. Commit `boost.json`, `AGENTS.md`, `CLAUDE.md`, `.agents/skills`, the `.claude/skills` symlink and the MCP config. Remove `/.claude/skills` from `.gitignore` if the project ignores it.
 
-The package sets `boost.agents.claude_code.guidelines_path` to `AGENTS.md`, so Boost writes one block, to `AGENTS.md`, even when a `CLAUDE.md` exists.
+The package sets `boost.agents.claude_code.guidelines_path` to `AGENTS.md`, so Boost writes one block, to `AGENTS.md`, even when a `CLAUDE.md` exists. Boost writes the same skills for both agents, so later updates write through the `.claude/skills` symlink. A `.claude/skills` directory with skills that are neither in `boost.json` nor in `.agents/skills` stops the sync before `boost:update` runs; move them to `.agents/skills` first. A `skills_path` override in `config/boost.php` keeps the separate copies.
 
 ### Craft 5
 
