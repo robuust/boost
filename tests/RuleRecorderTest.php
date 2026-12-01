@@ -63,6 +63,8 @@ final class RuleRecorderTest extends TestCase
         self::assertStringContainsString("\n# View Models\n", (string) file_get_contents($root.'/.ai/rules/view-models.md'));
         self::assertSame('.ai/rules/jobs.md', $recorder->record('modules/*/jobs/*.php', 'C', 'D'));
         self::assertSame('.ai/rules/general.md', $recorder->record('**/*', 'E', 'F'));
+        self::assertSame('.ai/rules/i18n.md', $recorder->record('src/i18n/**', 'G', 'H'));
+        self::assertStringContainsString("\n# I18N\n", (string) file_get_contents($root.'/.ai/rules/i18n.md'), 'headings follow Str::headline()');
     }
 
     public function testNormalizesInput(): void

@@ -119,9 +119,9 @@ The `robuust` MCP server uses the official PHP MCP SDK, speaks protocol `2025-06
 
 ## Recording rules
 
-On Craft 5, `record-rule` on the `robuust` MCP server records a project rule the way Laravel Boost's `record-rule` does, so a project records rules the same way before and after its move to Craft 6. It takes the same `glob`, `title` and `note`, and has the same description: agents call it only when the user asks for a rule.
+On Craft 5, `record-rule` on the `robuust` MCP server records a project rule the way Laravel Boost's `record-rule` does, so a project records rules the same way before and after its move to Craft 6. It takes the same `glob`, `title` and `note`, and Boost's description with Craft example globs: agents call it only when the user asks for a rule.
 
-- A rule joins the file in `.ai/rules` whose `paths:` is exactly its glob. Otherwise the tool creates a file named after the glob's directories, such as `.ai/rules/components.md` for `templates/_components/**`, with a `-2` suffix when that name is taken.
+- A rule joins the file in `.ai/rules` whose `paths:` is exactly its glob. Otherwise the tool creates a file named after the glob's last directory, such as `.ai/rules/components.md` for `templates/_components/**`. When that name is taken it tries more of the glob's directories (`src/css/**` becomes `src-css.md`), and only then adds a `-2` suffix.
 - Each rule is appended as `## <title>` with the note, and `.ai/rules/index.md` is regenerated. A legacy `craft_twig_rules` index is migrated first, as `index-rules` does.
 - Files in `.ai/rules/boost/` are never written to.
 

@@ -176,7 +176,11 @@ final class RuleRecorder
     {
         $words = preg_split('/[-_\s]+|(?<=[a-z0-9])(?=[A-Z])/', $slug, -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
-        return implode(' ', array_map(static fn (string $word): string => ucfirst($word), $words));
+        // Title case as Boost's Str::headline(): a letter after a digit is capitalized too (`i18n` becomes `I18N`).
+        return implode(' ', array_map(
+            static fn (string $word): string => (string) preg_replace_callback('/(?<![a-zA-Z])[a-z]/', static fn (array $letter): string => strtoupper($letter[0]), strtolower($word)),
+            $words,
+        ));
     }
 
     /**
