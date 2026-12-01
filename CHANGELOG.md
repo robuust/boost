@@ -4,6 +4,7 @@
 
 ### Added
 
+- An `a11y` skill on every stack: accessibility stays native-first and within the requested scope, with plugins and extra ARIA or interaction logic only on explicit request.
 - `record-rule` on the `robuust` MCP server for Craft 5, recording project rules in `.ai/rules` the way Laravel Boost's `record-rule` does and regenerating the index.
 
 ### Changed

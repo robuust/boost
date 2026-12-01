@@ -10,7 +10,7 @@ Before acting on a path, open `.ai/rules/index.md`, read every rule file whose g
 - Match the project’s template composition and asset pipeline instead of imposing a new structure.
 - Keep component inputs and rendered states explicit; required CMS content is a contract, not fallback-copy territory.
 - Use translation APIs consistently with existing template and module code.
-- Preserve semantic HTML, keyboard access, focus states, and accessible names.
+- Preserve semantic HTML, keyboard access, focus states, and accessible names. Follow the `a11y` skill for the scope of accessibility work.
 - Use Turbo and Stimulus only according to the project’s established endpoint and DOM contracts.
 - For an element query in a template, eager-load every relation the template and its partials render. Check how each partial reads a relation (`[0]`, `|first`, `.one()`, a loop) and add it to `.with()`, or call `.eagerly()` where the partial queries it, following the project’s existing convention.
 - Set `orderBy` explicitly for a list ordered by date: entries in a structure section come back in structure order by default.

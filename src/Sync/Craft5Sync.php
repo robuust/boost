@@ -37,6 +37,9 @@ final class Craft5Sync
         'claude_code' => '.claude/skills',
     ];
 
+    /** Skills in `resources/boost/skills` that apply to every stack, so Craft 5 projects get them too. */
+    public const SHARED_SKILLS = ['a11y'];
+
     /** Where `.claude/skills` points when both agents are configured, relative to `.claude`. */
     public const CLAUDE_SKILLS_LINK = '../.agents/skills';
 
@@ -182,13 +185,15 @@ final class Craft5Sync
     }
 
     /**
-     * Skills to install: the Craft 5 skills, then those of each selected package.
+     * Skills to install: the Craft 5 skills and the shared Boost skills, then those of each
+     * selected package.
      *
      * @return array<string, string> skill name => source directory
      */
     public function skills(Stack $stack, Craft5Config $config): array
     {
         $skills = $this->skillsIn($this->packageRoot.'/resources/craft5/skills');
+        $skills += array_intersect_key($this->skillsIn($this->packageRoot.'/resources/boost/skills'), array_flip(self::SHARED_SKILLS));
 
         foreach ($config->packages as $package) {
             $path = Guard::installedPath($stack, $package);
