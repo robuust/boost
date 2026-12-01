@@ -32,25 +32,13 @@ Present candidates in one batch with the dimension, verdict, evidence (three exa
 
 ## 4. Record
 
-Write each approved rule in Laravel Boost's rule format, so the project keeps its rules when it moves to Craft 6 and Boost:
+Record each approved rule with the `record-rule` tool on the `robuust` MCP server, so the project keeps its rules when it moves to Craft 6, where Laravel Boost's own `record-rule` takes over:
 
-- Rules live in `.ai/rules/<area>.md`, grouped by area. Each file starts with `paths:` frontmatter listing the globs it covers, then a `# <Area>` heading. Each rule is a `## <Title>` section with one or two lines of rule text.
-- Add a rule to the existing file whose globs cover the same area, adding its glob to `paths:` when it is new. Otherwise create a file named after the glob's directories, for example `templates/_components/**` becomes `.ai/rules/components.md`.
-- Before adding a rule, check that no rule with the same glob and title or the same text exists.
-- Keep detection evidence out of the stored rule.
-- Then run `vendor/bin/robuust-agents index-rules` to regenerate `.ai/rules/index.md`. Do not edit the index by hand.
-
-```markdown
----
-paths:
-  - 'templates/_components/**'
----
-
-# Components
-
-## Pass content through explicit props
-Components receive CMS content through named props; they never query entries themselves.
-```
+- Pass one `glob`, a short `title` and a `note` with the one- or two-line rule. Record a rule that covers two areas as two rules, one per glob.
+- The tool picks the file: it adds to the file whose `paths:` is exactly that glob, otherwise it creates one named after the glob's directories, such as `.ai/rules/components.md` for `templates/_components/**`. It regenerates `.ai/rules/index.md` after every write.
+- Before recording, check `.ai/rules` for a rule with the same glob and title or the same text.
+- Keep detection evidence out of the note.
+- Do not write rule files or the index by hand. When the `robuust` MCP server is unavailable, stop and report it.
 
 ## Documentation
 

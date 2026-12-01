@@ -18,7 +18,7 @@ final class McpServerTest extends TestCase
         }
     }
 
-    public function testListsTheDocsTools(): void
+    public function testListsTheTools(): void
     {
         $responses = $this->exchange([
             $this->initialize(),
@@ -26,10 +26,39 @@ final class McpServerTest extends TestCase
             ['jsonrpc' => '2.0', 'id' => 2, 'method' => 'tools/list'],
         ]);
 
-        $names = array_map(static fn (object $tool): string => $tool->name, $responses[2]->result->tools);
-        sort($names);
+        $tools = [];
+        foreach ($responses[2]->result->tools as $tool) {
+            $tools[$tool->name] = $tool;
+        }
+        ksort($tools);
 
-        self::assertSame(['search-craft-docs', 'search-tailwind-docs'], $names);
+        self::assertSame(['record-rule', 'search-craft-docs', 'search-tailwind-docs'], array_keys($tools));
+        self::assertSame(['glob', 'title', 'note'], $tools['record-rule']->inputSchema->required);
+        self::assertFalse($tools['record-rule']->annotations->readOnlyHint);
+    }
+
+    public function testRecordRuleWritesTheRuleAndTheIndex(): void
+    {
+        $root = $this->project('craft5');
+
+        $responses = $this->exchange([
+            $this->initialize(),
+            ['jsonrpc' => '2.0', 'method' => 'notifications/initialized'],
+            ['jsonrpc' => '2.0', 'id' => 2, 'method' => 'tools/call', 'params' => ['name' => 'record-rule', 'arguments' => ['glob' => 'modules/**', 'title' => 'Retry queue jobs', 'note' => 'Allow three attempts.']]],
+            ['jsonrpc' => '2.0', 'id' => 3, 'method' => 'tools/call', 'params' => ['name' => 'record-rule', 'arguments' => ['glob' => 'modules/**', 'title' => ' ', 'note' => '']]],
+        ], $root);
+
+        $recorded = $responses[2]->result;
+        self::assertFalse($recorded->isError ?? false);
+        self::assertInstanceOf(\stdClass::class, $recorded->structuredContent);
+        self::assertSame('.ai/rules/modules.md', $recorded->structuredContent->file);
+        self::assertSame('Recorded rule in .ai/rules/modules.md: Retry queue jobs.', $recorded->structuredContent->message);
+        self::assertFileExists($root.'/.ai/rules/modules.md');
+        self::assertStringContainsString('| modules/** | .ai/rules/modules.md |', (string) file_get_contents($root.'/.ai/rules/index.md'));
+
+        $error = $responses[3]->result;
+        self::assertTrue($error->isError);
+        self::assertSame('A rule needs a non-empty glob, title, and note. Missing or empty: title, note.', $error->structuredContent->error);
     }
 
     public function testToolResultsCarryObjectStructuredContent(): void
@@ -83,12 +112,13 @@ final class McpServerTest extends TestCase
      * Send messages to `robuust-agents mcp` and collect the responses by id.
      *
      * @param list<array<string, mixed>> $messages
+     * @param string|null                $root     project to serve; a fresh Craft 5 fixture by default
      *
      * @return array<int, \stdClass>
      */
-    private function exchange(array $messages): array
+    private function exchange(array $messages, ?string $root = null): array
     {
-        $root = $this->project('craft5');
+        $root ??= $this->project('craft5');
         $input = implode("\n", array_map(static fn (array $message): string => (string) json_encode($message), $messages))."\n";
 
         $process = proc_open(

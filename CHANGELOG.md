@@ -2,9 +2,14 @@
 
 ## 0.2.0 (2026-12-01)
 
+### Added
+
+- `record-rule` on the `robuust` MCP server for Craft 5, recording project rules in `.ai/rules` the way Laravel Boost's `record-rule` does and regenerating the index.
+
 ### Changed
 
 - Craft 5 routes element queries in templates to `fe-craft`, which now asks to eager-load every relation a template's partials render and to order date lists explicitly in structure sections.
+- `infer-craft-conventions` and the Craft 5 guideline record rules through `record-rule` instead of writing rule files by hand.
 
 ### Fixed
 
