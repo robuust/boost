@@ -1,6 +1,26 @@
 # Seeding examples
 
-Use these examples to match the host project's existing seeding style before introducing a new one. They are adapted from production projects; model and field names are illustrative.
+These examples are adapted from Robuust projects. Use the model, state and relationship names from the target project.
+
+## Generated users and named scenarios
+
+A role factory generates the field workers used by the schedule.
+
+```php
+$scheduleUsers = User::factory()->count(10)->withRole('Buitendienst')->create();
+```
+
+A screen with named courses needs a short sequence. The factory supplies the rest of each record.
+
+```php
+$courses = Course::factory()
+    ->forEachSequence(
+        ['name' => 'Beter slapen'],
+        ['name' => 'Omgaan met stress'],
+    )
+    ->withImage()
+    ->create();
+```
 
 ## Relationship-first parent graph
 
@@ -34,41 +54,22 @@ Use this when the seeded object graph is naturally owned by one parent model and
 
 ## Parameterized sub-seeders
 
-```php
-$spaces = $this->call(SpaceSeeder::class);
-$products = $this->callWith(ProductSeeder::class, [
-    'bedrooms' => $spaces['bedrooms'],
-    'rooms' => $spaces['rooms'],
-]);
-
-$this->callWith(BookingSeeder::class, [
-    'clients' => $clients['company'],
-    'rooms' => $spaces['rooms'],
-    'other' => $products['other'],
-    'users' => $users,
-]);
-```
+When later seeders need earlier records, pass the results explicitly. Here the trainer and event seeders use the same courses.
 
 ```php
-Booking::factory()
-    ->count(11)
-    ->state(fn () => [
-        'client_id' => $clients->random()->id,
-    ])
-    ->has(
-        BookingLine::factory(['sequence' => 6])
-            ->for(
-                BookingLineProduct::factory()
-                    ->withReservation($rooms->random()->space)
-                    ->for($other),
-                'bookable'
-            ),
-        'lines'
-    )
-    ->create();
-```
+public function run(LocationSeeder $locationSeeder, CourseSeeder $courseSeeder, TrainerSeeder $trainerSeeder): void
+{
+    $locations = $locationSeeder->run();
+    $courses = $courseSeeder->run();
+    $trainers = $trainerSeeder->run($courses);
 
-Use this when the project already seeds domain data in stages and later seeders need concrete seeded collections or records from earlier steps.
+    $this->callWith(EventSeeder::class, [
+        'courses' => $courses,
+        'locations' => $locations,
+        'trainers' => $trainers,
+    ]);
+}
+```
 
 ## Attached relations with pivot data
 
@@ -136,11 +137,12 @@ $this->callWith(TaskSeeder::class, [
 ```
 
 ```php
-$salesOrder = SalesOrder::factory()->create([
-    'order_number' => $orderNumber,
-    'customer_name' => $customerName,
-    'sales_person_id' => $user,
-]);
+$salesOrder = SalesOrder::factory()
+    ->for($salesUser, 'salesPerson')
+    ->create([
+        'order_number' => $orderNumber,
+        'customer_name' => $customerName,
+    ]);
 
 StockMutation::factory()
     ->has($lines, 'lines')

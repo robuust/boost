@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 (2026-12-01)
+
+### Changed
+
+- `laravel-seeding-patterns` now requires direct factory chains for demo data and routes new or corrected team conventions into reviewed Boost pull requests.
+
 ## 0.2.0 (2026-12-01)
 
 ### Added
