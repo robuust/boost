@@ -6,6 +6,10 @@
 
 - Document how page-scoped Inertia comboboxes reload their search results.
 
+### Fixed
+
+- Craft docs searches return results and errors through Laravel Boost's MCP server on Craft 6.
+
 ## 0.2.1 (2026-12-01)
 
 ### Changed
