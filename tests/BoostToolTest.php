@@ -4,14 +4,12 @@ namespace Robuust\Boost\Tests;
 
 use Illuminate\Container\Container;
 use Laravel\Mcp\Request;
-use Laravel\Mcp\Server\ToolInvoker;
-use Laravel\Mcp\Transport\JsonRpcRequest;
-use Laravel\Mcp\Transport\JsonRpcResponse;
+use Laravel\Mcp\Response;
 use Robuust\Boost\Boost\Tools\SearchCraftDocs;
 use Robuust\Boost\Stack;
 
 /**
- * The Boost MCP tool, serialized the way laravel/mcp answers `tools/call` (D10).
+ * Craft docs responses as read by Laravel Boost's tool executor.
  *
  * @internal
  */
@@ -44,51 +42,55 @@ final class BoostToolTest extends TestCase
         parent::tearDown();
     }
 
-    public function testResultCarriesObjectStructuredContent(): void
+    public function testResultCarriesJsonTextInTheBoostExecutorResponse(): void
     {
         $result = $this->call(['query' => 'cache tag']);
 
-        self::assertFalse($result->isError);
-        self::assertInstanceOf(\stdClass::class, $result->structuredContent);
-        self::assertSame('5', $result->structuredContent->requested_major);
-        self::assertSame('5', $result->structuredContent->served_major);
-        self::assertSame('docs/5.x/reference/twig/tags.md', $result->structuredContent->results[0]->path);
-        self::assertSame('text', $result->content[0]->type);
-        self::assertEquals($result->structuredContent, json_decode($result->content[0]->text));
+        self::assertFalse($result->isError());
+        $content = $this->decode($result);
+        self::assertSame('5', $content->requested_major);
+        self::assertSame('5', $content->served_major);
+        self::assertSame('docs/5.x/reference/twig/tags.md', $content->results[0]->path);
 
         $missing = $this->call(['query' => 'cache tag', 'major' => 6]);
-        self::assertInstanceOf(\stdClass::class, $missing->structuredContent);
-        self::assertNull($missing->structuredContent->served_major);
-        self::assertSame([], $missing->structuredContent->results);
+        self::assertFalse($missing->isError());
+        $missingContent = $this->decode($missing);
+        self::assertNull($missingContent->served_major);
+        self::assertSame([], $missingContent->results);
     }
 
-    public function testErrorCarriesObjectStructuredContent(): void
+    public function testErrorCarriesJsonTextInTheBoostExecutorResponse(): void
     {
         $error = $this->call(['query' => '   ']);
 
-        self::assertTrue($error->isError);
-        self::assertInstanceOf(\stdClass::class, $error->structuredContent);
-        self::assertSame('query is required.', $error->structuredContent->error);
-        self::assertEquals($error->structuredContent, json_decode($error->content[0]->text));
+        self::assertTrue($error->isError());
+        self::assertSame('query is required.', $this->decode($error)->error);
     }
 
     /**
      * @param array<string, mixed> $arguments
+     *
+     * @return Response
      */
-    private function call(array $arguments): \stdClass
+    private function call(array $arguments): Response
     {
-        Container::getInstance()->instance(Request::class, new Request($arguments));
+        return (new SearchCraftDocs())->handle(new Request($arguments));
+    }
 
-        $response = (new ToolInvoker())->invoke(
-            new SearchCraftDocs(),
-            new JsonRpcRequest(1, 'tools/call', ['name' => 'search-craft-docs', 'arguments' => $arguments]),
-        );
-        self::assertInstanceOf(JsonRpcResponse::class, $response);
+    /**
+     * @param Response $response
+     *
+     * @return \stdClass
+     */
+    private function decode(Response $response): \stdClass
+    {
+        $content = $response->content()->toTool(new SearchCraftDocs());
+        self::assertSame('text', $content['type']);
+        self::assertIsString($content['text']);
 
-        $decoded = json_decode($response->toJson());
+        $decoded = json_decode($content['text']);
         self::assertInstanceOf(\stdClass::class, $decoded);
-        self::assertInstanceOf(\stdClass::class, $decoded->result);
 
-        return $decoded->result;
+        return $decoded;
     }
 }

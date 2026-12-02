@@ -27,6 +27,8 @@ final class SkillsTest extends TestCase
     #[DataProvider('skills')]
     public function testLocalLinksResolve(string $directory): void
     {
+        $brokenLinks = [];
+
         foreach (Filesystem::files($directory) as $file) {
             if (!str_ends_with($file, '.md')) {
                 continue;
@@ -41,9 +43,13 @@ final class SkillsTest extends TestCase
                 }
 
                 $path = \dirname($directory.'/'.$file).'/'.explode('#', $target)[0];
-                self::assertFileExists($path, "{$file} links to {$target}");
+                if (!file_exists($path)) {
+                    $brokenLinks[] = "{$file} links to {$target}";
+                }
             }
         }
+
+        self::assertSame([], $brokenLinks);
     }
 
     #[DataProvider('skills')]
