@@ -50,6 +50,8 @@ When adding prefetching to a small, bounded list of GET detail links, use `prefe
 
 Render canonical props reactively. Use a computed value for a display transformation and local state for an editable draft. Follow the project's component contract: some projects pass content explicitly through props, while others let a page-specific drawer read its own page data via `usePage()`. Both approaches can consume page-scoped data.
 
+For a remote combobox whose results belong to the current Inertia page, expose the matches as a page prop. Use `Inertia::optional()` when the results are first needed in the picker. In the search callback, use the project's `reloadProp` helper or `router.reload({ only: [prop] })` with the search data. Preserve the current URL and cancel superseded searches so late responses cannot replace newer matches. Multiple pages can share the query and resource while each reloads its own page prop.
+
 Put a visit-specific effect in its callback and a user-edit-only effect on the input event. A scoped watcher remains appropriate when a change in server context must invalidate local state, for example clearing sensitive drafts on a project switch.
 
 For the decisions behind these defaults, including accepted exceptions and examples from the projects, consult [review decisions](references/review-decisions.md).
