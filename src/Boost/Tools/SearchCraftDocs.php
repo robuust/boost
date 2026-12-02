@@ -6,7 +6,6 @@ use Illuminate\Container\Container;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
-use Laravel\Mcp\ResponseFactory;
 use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 use Robuust\Boost\Docs\CraftDocs;
@@ -38,9 +37,13 @@ class SearchCraftDocs extends Tool
     }
 
     /**
-     * Return the result as an object in `structuredContent`, mirrored as JSON text, also on errors.
+     * Return JSON text in the single response expected by Laravel Boost's tool executor.
+     *
+     * @param Request $request
+     *
+     * @return Response
      */
-    public function handle(Request $request): ResponseFactory
+    public function handle(Request $request): Response
     {
         $configured = Container::getInstance()->make('config')->get('robuust-boost.docs_base_url');
         $docs = new DocsSearch(
@@ -52,7 +55,7 @@ class SearchCraftDocs extends Tool
         $maxResults = $request->get('max_results', 5);
 
         try {
-            return Response::structured($docs->craft(
+            return Response::json($docs->craft(
                 (string) $request->get('query'),
                 \is_int($major) || \is_string($major) ? $major : null,
                 is_numeric($maxResults) ? (int) $maxResults : 5,
@@ -60,8 +63,7 @@ class SearchCraftDocs extends Tool
         } catch (\Throwable $exception) {
             $error = ['error' => $exception->getMessage()];
 
-            return Response::make(Response::error((string) json_encode($error, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)))
-                ->withStructuredContent($error);
+            return Response::error((string) json_encode($error, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
         }
     }
 }
