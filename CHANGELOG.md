@@ -1,10 +1,12 @@
 # Changelog
 
-## 0.2.2 (2026-12-02)
+## 0.2.3 (2026-12-02)
 
 ### Changed
 
 - Document how page-scoped Inertia comboboxes reload their search results.
+
+## 0.2.2 (2026-12-02)
 
 ### Fixed
 
