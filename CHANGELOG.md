@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.4 (2026-12-04)
+
+### Changed
+
+- Document that an Inertia detail page receives related records through its parent resource and derives subsets itself.
+
 ## 0.2.3 (2026-12-02)
 
 ### Changed
