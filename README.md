@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/assets/banner.png" alt="robuust/boost"></p>
+
 # robuust/boost
 
 Robuust's project layer for coding agents. One Composer package gives Laravel, Craft 6 and Craft 5 projects the same agent setup for Codex and Claude Code:
