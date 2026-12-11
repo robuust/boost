@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0 (unreleased)
+
+### Added
+
+- Laravel + Inertia projects get Robuust's shared backend, Vue and Tailwind conventions as path-scoped rules in `.ai/rules/boost/`, so they no longer need copying from the template. Hand-written project rules take precedence.
+
+### Changed
+
+- Boost's own `@scoped` guidelines also move from `AGENTS.md` to `.ai/rules/boost/`.
+
 ## 0.2.4 (2026-12-04)
 
 ### Changed

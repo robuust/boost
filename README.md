@@ -8,6 +8,7 @@ Robuust's project layer for coding agents. One Composer package gives Laravel, C
 
 - **Guidelines** in a generated block in `AGENTS.md`, including the test authorization rule. A root `CLAUDE.md` imports `@AGENTS.md`, so Claude Code reads the same file.
 - **Stack skills** in `.agents/skills` (Codex) and `.claude/skills` (Claude Code; a symlink to `.agents/skills` when both agents are selected).
+- **Shared rules** for Laravel + Inertia projects: Robuust's conventions per path (controllers, models, resources, Vue pages and components, CSS and more), generated as rule files in `.ai/rules/boost/`.
 - **Project rules** in Boost's `.ai/rules` format, with a generated `.ai/rules/index.md`, recorded through a `record-rule` MCP tool: Boost's own on Laravel and Craft 6, the `robuust` server's on Craft 5.
 - **Docs search** for Craft CMS (5 and 6) and Tailwind CSS 4, as MCP tools.
 
@@ -17,7 +18,7 @@ Workflow skills (git, pull requests, reviews) are not part of this package; they
 
 | Stack | Route | Guidelines | Skills | Docs tools |
 | --- | --- | --- | --- | --- |
-| Laravel + Inertia + Vue | Laravel Boost extension | core, Inertia | `a11y`, `inertia-best-practices`, `inertia-patterns`, `design-slice-inertia`, `vue-vitest-coverage`, `laravel-seeding-patterns` | Boost's `search-docs` |
+| Laravel + Inertia + Vue | Laravel Boost extension | core, Inertia, shared project rules in `.ai/rules/boost/` | `a11y`, `inertia-best-practices`, `inertia-patterns`, `design-slice-inertia`, `vue-vitest-coverage`, `laravel-seeding-patterns` | Boost's `search-docs` |
 | Laravel without Inertia | Laravel Boost extension | core | `a11y`, `laravel-seeding-patterns` | Boost's `search-docs` |
 | Craft 6 (beta) | Laravel Boost extension | core, Craft 6 (beta), Inertia only when the project requires `inertiajs/inertia-laravel` itself | `a11y`, `laravel-seeding-patterns`, the Inertia skills only with Inertia | `search-craft-docs` on Boost's MCP server |
 | Craft 5 | `vendor/bin/robuust-agents sync` | core, Craft 5 | `a11y`, `fe-craft`, `be-craft`, `hotwired-patterns-craft`, `tailwind-patterns-twig`, `seo-patterns-craft`, `gtm-patterns-craft`, `infer-craft-conventions` | `search-craft-docs`, `search-tailwind-docs` and `record-rule` on the `robuust` MCP server |
@@ -134,6 +135,7 @@ On Craft 5, `record-rule` on the `robuust` MCP server records a project rule the
 - Guidelines live in `resources/boost/guidelines` (Laravel and Craft 6) and `resources/craft5/guidelines`. `core.md` is shared by both routes.
 - Skills live in `resources/boost/skills` and `resources/craft5/skills`. Edit them here, never in a project's `.agents/skills` or `.claude/skills`; the next sync overwrites those copies.
 - New conventions from `inertia-best-practices` and `laravel-seeding-patterns` come in as pull requests to this repository.
+- Shared conventions for one part of a project go in a `@scoped(['app/Models/**'])` … `@endscoped` block in a Boost guideline. The package turns on `boost.rules.scoped_guidelines`, so Boost writes each block to `.ai/rules/boost/` with its globs and adds it to `.ai/rules/index.md`; blocks with the same globs, also Boost's own, share one file. A project overrides a shared rule with a hand-written rule in `.ai/rules`, which wins on conflict. Never edit `.ai/rules/boost/` in a project; the next sync rewrites it.
 - Guidelines select their stack with Blade conditions on `Robuust\Boost\Stack::current()`; Boost drops a guideline that renders empty. Skills select their stack through `boost.skills.exclude`, set by the service provider. A skill in `resources/boost/skills` that applies to every stack, such as `a11y`, also goes in `Craft5Sync::SHARED_SKILLS`, so Craft 5 projects get it too.
 
 ## Development
