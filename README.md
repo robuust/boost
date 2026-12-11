@@ -40,9 +40,18 @@ The package is public and not on Packagist yet; it loads through a `vcs` reposit
 }
 ```
 
-Until the first release, require `dev-develop` instead of `^0.1`.
+Require a released version, such as `^0.3`; a project on `dev-develop` has no release to update to.
 
 No credentials are needed, also not in Docker builds or CI. Without a GitHub token, Composer reads this repository through GitHub's unauthenticated API, which allows 60 requests per hour per IP address; a shared CI runner that hits that limit needs a GitHub token in `COMPOSER_AUTH`. Heroku builds run with `--no-dev`, so they never install the package.
+
+## Updating
+
+The generated guidelines tell agents to keep `robuust/boost` and `laravel/boost` on their latest release. By hand:
+
+1. Check each package on its own: `composer outdated robuust/boost`, and `composer outdated laravel/boost` when it is installed.
+2. Update with `composer update <package> -w`. When the latest release falls outside the constraint, raise it in the section that lists the package, for example `composer require --dev robuust/boost:^0.4 -w`. For a 0.x package a new minor version counts as breaking.
+3. Run `vendor/bin/robuust-agents sync` and `vendor/bin/robuust-agents sync --check`. A `post-update-cmd` that runs the sync already covers the first.
+4. Commit `composer.json`, `composer.lock` and the regenerated files together, apart from other work.
 
 ## Rollout
 
