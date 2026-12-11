@@ -51,11 +51,7 @@ final class BoostRouteTest extends TestCase
 
     public function testLaravelInertiaProjectGetsInertiaContent(): void
     {
-        $root = $this->project('laravel');
-        $composer = (array) json_decode((string) file_get_contents($root.'/composer.json'), true);
-        $composer['require']['inertiajs/inertia-laravel'] = '^3.7';
-        $this->write($root.'/composer.json', (string) json_encode($composer));
-        Stack::useRoot($root);
+        Stack::useRoot($this->requireInertia($this->project('laravel')));
 
         self::assertStringContainsString('inertia-best-practices', $this->renderGuidelines()['inertia']);
         self::assertArrayNotHasKey('boost.skills.exclude', BoostConfiguration::for(Stack::current(), static fn (): mixed => null));
@@ -98,6 +94,58 @@ final class BoostRouteTest extends TestCase
         self::assertStringContainsString('Write, modify or fix tests as part of authorized implementation', $core);
         self::assertStringContainsString('such as Laravel Boost\'s `enforce-tests` guideline', $core);
         self::assertStringContainsString('.ai/rules/index.md', $core);
+    }
+
+    public function testScopedGuidelinesBecomeRuleFiles(): void
+    {
+        foreach (['laravel', 'craft6'] as $fixture) {
+            $config = BoostConfiguration::for(Stack::fromPath($this->project($fixture)), static fn (): mixed => null);
+
+            self::assertTrue($config['boost.rules.scoped_guidelines'], $fixture);
+        }
+    }
+
+    public function testLaravelInertiaProjectGetsSharedBackendAndFrontendRules(): void
+    {
+        Stack::useRoot($this->requireInertia($this->project('laravel')));
+
+        $inertia = $this->renderGuidelines()['inertia'];
+
+        self::assertStringContainsString("@scoped(['app/Models/**'])", $inertia);
+        self::assertStringContainsString("@scoped(['resources/js/**'])", $inertia);
+        self::assertStringContainsString("@scoped(['resources/css/**'])", $inertia);
+        self::assertSame(substr_count($inertia, '@scoped('), substr_count($inertia, '@endscoped'));
+    }
+
+    public function testCraft6InertiaProjectGetsOnlyTheSharedFrontendRules(): void
+    {
+        Stack::useRoot($this->requireInertia($this->project('craft6')));
+
+        $inertia = $this->renderGuidelines()['inertia'];
+
+        self::assertStringContainsString("@scoped(['resources/js/**'])", $inertia);
+        self::assertStringNotContainsString("@scoped(['app/", $inertia);
+    }
+
+    public function testCoreGuidelineLetsHandWrittenRulesWin(): void
+    {
+        self::assertStringContainsString('When a hand-written rule in `.ai/rules` conflicts with one of them, follow the hand-written rule.', $this->renderGuidelines()['core']);
+    }
+
+    /**
+     * Make the project at the given root require Inertia itself.
+     *
+     * @param string $root the project root
+     *
+     * @return string the same root
+     */
+    private function requireInertia(string $root): string
+    {
+        $composer = (array) json_decode((string) file_get_contents($root.'/composer.json'), true);
+        $composer['require']['inertiajs/inertia-laravel'] = '^3.7';
+        $this->write($root.'/composer.json', (string) json_encode($composer));
+
+        return $root;
     }
 
     /**

@@ -11,4 +11,6 @@
 ## Project rules
 
 - Committed project rules live in `.ai/rules`. Before planning or editing, open `.ai/rules/index.md`, read every rule file whose globs match the paths in scope and follow it. If `.ai/rules` does not exist, continue without it.
+- Rules in `.ai/rules/boost/`, if present, are generated shared defaults. When a hand-written rule in `.ai/rules` conflicts with one of them, follow the hand-written rule.
+- Apply the rules to new or modified code within the requested scope; they do not authorize rewriting existing code.
 - Hand-written instructions outside this generated block also apply.

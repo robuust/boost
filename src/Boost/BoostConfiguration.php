@@ -9,6 +9,7 @@ use Robuust\Boost\Stack;
  * The Laravel Boost config this package sets for a project (D12).
  *
  * - Claude Code writes its guidelines to `AGENTS.md`, which `CLAUDE.md` imports.
+ * - `@scoped` guideline blocks, Boost's and this package's, become path-scoped rule files in `.ai/rules/boost/`.
  * - Inertia skills only reach projects that require Inertia themselves.
  * - The Craft docs tool only reaches Craft projects.
  *
@@ -39,6 +40,9 @@ final class BoostConfiguration
         if (null === $current('boost.agents.claude_code.guidelines_path')) {
             $values['boost.agents.claude_code.guidelines_path'] = 'AGENTS.md';
         }
+
+        // Path-scoped guideline blocks become rule files in `.ai/rules/boost/` instead of AGENTS.md text.
+        $values['boost.rules.scoped_guidelines'] = true;
 
         $skillExcludes = self::stringList($current('boost.skills.exclude'));
         if (!$stack->usesInertia()) {
