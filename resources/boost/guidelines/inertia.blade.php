@@ -30,7 +30,7 @@ Inject application collaborators through constructors or container-invoked metho
 A stored model attribute matches its database column name, which is the canonical application key. Frontend consumers adapt to that key. Use a different resource key only for a genuinely computed or semantically distinct value, or for explicit external API compatibility.
 
 ## Document every new or modified method
-Add a PHPDoc block to every new or modified method. Start with one concise summary line, document every parameter with `@param`, document non-void return types with `@return`, and document every intentionally thrown or propagated exception with `@throws`. Let PHP-CS-Fixer determine tag formatting and omit `@return void`. `{@inheritdoc}` is valid for methods that override or extend parent-class logic; document any additional contract or exceptions the override introduces.
+Add a PHPDoc block to every new or modified method. Start with one concise summary line, document every parameter with `@param`, document non-void return types with `@return`, and document every intentionally thrown or propagated exception with `@throws`. Let PHP-CS-Fixer determine tag formatting and omit `@return void`. `{@inheritdoc}` is valid for methods that override or extend parent-class logic; the inherited documentation may then replace the repeated summary and tags. Document any additional contract or exceptions the override introduces.
 @endscoped
 
 @scoped(['app/Http/**'])
@@ -66,7 +66,7 @@ Implement endpoint-specific queries and mutations directly with Eloquent rather 
 For mutation endpoints using Form Requests, assign `$request->safe()` before reading validated input and pass that validated input into the mutation.
 
 ## Use model search scopes
-Use the model search scope for reusable list filtering instead of inline `ilike` conditions in controllers. Keep filtering in the controller when it is specific to a single endpoint and does not belong to the model's general search behavior.
+Where models have a search scope, use it for reusable list filtering instead of inline `ilike` conditions in controllers. Keep filtering in the controller when it is specific to a single endpoint and does not belong to the model's general search behavior.
 
 ## Resolve morphs through model relationships
 Resolve persisted polymorphic associations through model-defined `morphTo`, `morphOne` or `morphMany` relationships. Eager load and traverse those relationships, using `MorphTo::morphWith()` for type-specific nested relations, instead of reconstructing morph identities or issuing manual per-type lookup queries.
@@ -112,10 +112,10 @@ Define mass-assignable attributes with `protected $fillable` allow-lists; do not
 Register model lifecycle hooks in `protected static booted()` methods rather than separate observer classes.
 
 ## Use Attribute accessors and mutators
-Define accessors and mutators with methods returning `Attribute`; do not add legacy `getXxxAttribute()` or `setXxxAttribute()` methods. When converting legacy accessors, preserve their caching behavior: `Attribute` caches object-valued results by default, so use `withoutObjectCaching()` for computed collections that must be recalculated on each access.
+Define accessors and mutators with methods returning `Attribute`; do not add legacy `getXxxAttribute()` or `setXxxAttribute()` methods. When converting legacy accessors, preserve their caching behavior: `Attribute` caches object-valued results by default, so use `withoutObjectCaching()` for computed collections that must be recalculated on each access. Do not disable object caching universally or confuse it with relationship or permission caching.
 
 ## Model list search
-For searchable list models, use `HasSearch` and declare the searchable columns on the model. When adding or changing searchable columns, add database indexes that support the search operator and query shape; `%ilike%` searches require PostgreSQL trigram indexes.
+For searchable list models in a project with a `HasSearch` trait, use it and declare the searchable columns on the model. When adding or changing searchable columns, add database indexes that support the search operator and query shape; `%ilike%` searches require PostgreSQL trigram indexes.
 
 ## Define polymorphic ownership on models
 Represent persisted `*_type` and `*_id` pairs with `morphTo` and add inverse `morphOne` or `morphMany` relationships only where application code needs them. When a record has no morph owner, define the ordinary keyed relationship matching its stored columns so callers can eager load the complete graph.
@@ -198,10 +198,10 @@ Write Vue SFCs in JavaScript with `<script setup>`. Do not introduce TypeScript-
 Use `@robuust-digital/vue-components` before creating local UI primitives. Add local primitives only for behavior that is demonstrably project-specific.
 
 ## Use generated frontend route contracts
-Use generated Wayfinder functions from `@/routes` and `@/actions` for URLs and endpoint actions. Do not construct URLs by hand.
+When the project has Wayfinder, use its generated functions from `@/routes` and `@/actions` for URLs and endpoint actions. Do not construct URLs by hand.
 
 ## Format display values with useIntl
-Format user-facing dates, times, numbers and currency with `useIntl`.
+Format user-facing dates, times, numbers and currency with the project's `useIntl` composable when it has one.
 
 ## Use declarative Inertia forms
 Use the native Inertia `<Form>` component with named inputs and generated Wayfinder actions for ordinary endpoint forms, and read validation errors and form state from its slot instead of page-level errors. Keep `useForm` when programmatic state or submission control has a concrete benefit, and preserve existing reset, focus and submission behavior when converting a form. The `inertia-best-practices` skill holds the details.
@@ -210,7 +210,7 @@ Use the native Inertia `<Form>` component with named inputs and generated Wayfin
 Every dynamic `:key` includes a stable semantic prefix that identifies the rendered collection or component context. Prefer domain identifiers over array indexes, for example ``:key="`action-${action.value}`"``. Never use an array index solely to satisfy this convention.
 
 ## Resolve UI capabilities client-side
-Use the existing `usePermissions` composable for UI-only permission checks on authenticated pages. Do not add backend capability props solely to control frontend visibility; server-side route and policy authorization remains required.
+When the project has a `usePermissions` composable, use it for UI-only permission checks on authenticated pages. Do not add backend capability props solely to control frontend visibility; server-side route and policy authorization remains required.
 
 ## Use canonical Tailwind utilities
 Use the canonical utility when the tooling suggests one, for example `aspect-106/99` instead of `aspect-[106/99]`.
@@ -243,11 +243,13 @@ Define component props with runtime Vue prop definitions, including type and req
 # Inertia layouts
 
 ## Pass persistent layout state explicitly
-Pass page-specific state through `setLayoutProps`. Keep shared modal and navigation handling in the persistent layout when it owns that UI.
+Pass page-specific state through `setLayoutProps` where the project provides it. Keep shared modal and navigation handling in the persistent layout when it owns that UI.
 @endscoped
 
 @scoped(['resources/css/**'])
 # Tailwind CSS
+
+These rules follow the `laravel-inertia-template` stylesheet layout; where a project's layout differs, follow the project.
 
 ## Reserve component files for multi-part styling
 Create `resources/css/components/<component>.css` only for reusable styling with coordinated parts and variants or states, or for rich text and integration markup that cannot take utilities, such as `wysiwyg.css`. Ordinary layout, spacing and typography stay as utilities in Vue templates.

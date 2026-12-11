@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 (unreleased)
+## 0.3.0 (2026-12-11)
 
 ### Added
 
@@ -9,6 +9,10 @@
 ### Changed
 
 - Boost's own `@scoped` guidelines also move from `AGENTS.md` to `.ai/rules/boost/`.
+
+### Upgrade
+
+- After syncing, remove the hand-copied template rules from a project's `.ai/rules` and keep only deliberate project-specific rules and overrides.
 
 ## 0.2.4 (2026-12-04)
 
