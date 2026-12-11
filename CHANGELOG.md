@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 (2026-12-11)
+
+### Added
+
+- The guidelines tell agents how to keep `robuust/boost` and `laravel/boost` on their latest release, as a change separate from the task.
+
 ## 0.3.0 (2026-12-11)
 
 ### Added

@@ -14,3 +14,10 @@
 - Rules in `.ai/rules/boost/`, if present, are generated shared defaults. When a hand-written rule in `.ai/rules` conflicts with one of them, follow the hand-written rule.
 - Apply the rules to new or modified code within the requested scope; they do not authorize rewriting existing code.
 - Hand-written instructions outside this generated block also apply.
+
+## Keeping Boost current
+
+- Once per checkout and session, before work that depends on Boost, check whether `robuust/boost` and, when installed, `laravel/boost` are on their latest release: `composer outdated robuust/boost laravel/boost`.
+- Update a package that is behind with `composer update <package>`. When its latest release falls outside the constraint in `composer.json`, raise the constraint with `composer require --dev <package>:^<version>`. Then run `vendor/bin/robuust-agents sync` and check that `vendor/bin/robuust-agents sync --check` passes.
+- Ask the developer before a new major version, and for a 0.x package such as `robuust/boost` before a new minor version, which Composer treats as breaking.
+- The update is authorized. Keep it out of the task's changes, in its own commit when committing is authorized. If the update fails or conflicts with other dependencies, report it and continue on the installed version.
