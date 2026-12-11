@@ -5,6 +5,7 @@
 ### Added
 
 - The guidelines tell agents how to keep `robuust/boost` and `laravel/boost` on their latest release, as a change separate from the task.
+- The README describes how to update the package.
 
 ## 0.3.0 (2026-12-11)
 
