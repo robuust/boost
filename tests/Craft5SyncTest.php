@@ -23,6 +23,7 @@ final class Craft5SyncTest extends TestCase
 
         $agents = (string) file_get_contents($root.'/AGENTS.md');
         self::assertStringStartsWith("# Fixture project\n\nHand-written rule: never touch the `web/cpresources` folder.\n\n<robuust-agents-guidelines>\n", $agents);
+        self::assertSame(1, substr_count($agents, '`robuust:defaults`'));
         self::assertStringContainsString('=== robuust/boost/core rules ===', $agents);
         self::assertStringContainsString('=== robuust/boost/craft5/craft5 rules ===', $agents);
         self::assertStringContainsString('Run tests only when the user has explicitly requested test execution', $agents);

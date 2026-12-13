@@ -22,6 +22,7 @@ final class BoostRouteTest extends TestCase
         Stack::useRoot($root);
 
         $guidelines = $this->renderGuidelines();
+        self::assertSame(1, substr_count($guidelines['core'], '`robuust:defaults`'));
         self::assertSame('', $guidelines['craft6'], 'the Craft 6 guideline renders empty, so Boost drops it');
         foreach ($guidelines as $name => $content) {
             self::assertDoesNotMatchRegularExpression('/craft/i', $content, "guideline {$name}");
