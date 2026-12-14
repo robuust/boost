@@ -12,7 +12,7 @@ Robuust's project layer for coding agents. One Composer package gives Laravel, C
 - **Project rules** in Boost's `.ai/rules` format, with a generated `.ai/rules/index.md`, recorded through a `record-rule` MCP tool: Boost's own on Laravel and Craft 6, the `robuust` server's on Craft 5.
 - **Docs search** for Craft CMS (5 and 6) and Tailwind CSS 4, as MCP tools.
 
-Workflow skills (git, pull requests, reviews) are not part of this package; they ship as the `robuust` plugin from the `robuust-agents` marketplace.
+The `robuust` plugin from the `robuust-agents` marketplace supplies the shared defaults and workflow skills for Git, pull requests and reviews. In Codex Cloud, enable the plugin in the workspace. The [shared guideline](resources/boost/guidelines/core.md) in the generated `AGENTS.md` loads `robuust:defaults` when the session lacks the rules. Sessions with the local hook or global Robuust instructions skip this step.
 
 ## What each stack gets
 

@@ -1,5 +1,7 @@
 # Robuust
 
+Before starting work, load `robuust:defaults` once unless the session already includes the shared Robuust rules from the hook or global instructions. If the rules are missing and the skill is unavailable, report the gap and continue with the project instructions.
+
 ## Test authorization
 
 - Write, modify or fix tests as part of authorized implementation when relevant; no separate request for test work is needed.

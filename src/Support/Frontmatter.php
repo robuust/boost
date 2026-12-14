@@ -30,7 +30,7 @@ final class Frontmatter
             }
 
             if (null !== $key && 1 === preg_match('/^\s+-\s*(.*)$/', $line, $item)) {
-                $list = $data[$key] ?? [];
+                $list = $data[$key];
                 $list = \is_array($list) ? $list : [];
                 $list[] = self::scalar($item[1]);
                 $data[$key] = $list;
