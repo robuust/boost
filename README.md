@@ -18,29 +18,28 @@ The `robuust` plugin from the `robuust-agents` marketplace supplies the shared d
 
 | Stack | Route | Guidelines | Skills | Docs tools |
 | --- | --- | --- | --- | --- |
-| Laravel + Inertia + Vue | Laravel Boost extension | core, Inertia, shared project rules in `.ai/rules/boost/` | `a11y`, `inertia-best-practices`, `inertia-patterns`, `design-slice-inertia`, `vue-vitest-coverage`, `laravel-seeding-patterns` | Boost's `search-docs` |
+| Laravel + Inertia + Vue | Laravel Boost extension | core, Inertia, shared project rules in `.ai/rules/boost/` | `a11y`, `inertia-best-practices`, `design-slice-inertia`, `vue-vitest-coverage`, `laravel-seeding-patterns` | Boost's `search-docs` |
 | Laravel without Inertia | Laravel Boost extension | core | `a11y`, `laravel-seeding-patterns` | Boost's `search-docs` |
 | Craft 6 (beta) | Laravel Boost extension | core, Craft 6 (beta), Inertia only when the project requires `inertiajs/inertia-laravel` itself, then with the shared Vue and CSS rules (not the Laravel backend rules) | `a11y`, `laravel-seeding-patterns`, the Inertia skills only with Inertia | `search-craft-docs` on Boost's MCP server |
 | Craft 5 | `vendor/bin/robuust-agents sync` | core, Craft 5 | `a11y`, `fe-craft`, `be-craft`, `hotwired-patterns-craft`, `tailwind-patterns-twig`, `seo-patterns-craft`, `gtm-patterns-craft`, `infer-craft-conventions` | `search-craft-docs`, `search-tailwind-docs` and `record-rule` on the `robuust` MCP server |
 
 A Laravel project gets no Craft content. Selected packages that ship `resources/boost/skills` (for example `@robuust-digital/vue-components`) add their own skills on every stack.
 
+Install the project's Composer and JavaScript dependencies before syncing. Check the agents and packages in `boost.json` or, for Craft 5, `robuust-agents.json`. After changing the selection or updating a package that ships guidelines or skills, including an npm package, run `vendor/bin/robuust-agents sync` and `vendor/bin/robuust-agents sync --check`. Check that the expected skills are available to both agents. A missing package selection can pass `--check`.
+
 ## Install
 
-The package is public and not on Packagist yet; it loads through a `vcs` repository over HTTPS:
+The package is public and distributed through GitHub. Add the following repository to your project's `composer.json`.
 
 ```json
 {
     "repositories": [
         { "type": "vcs", "url": "https://github.com/robuust/boost.git" }
-    ],
-    "require-dev": {
-        "robuust/boost": "^0.1"
-    }
+    ]
 }
 ```
 
-Require a released version, such as `^0.3`; a project on `dev-develop` has no release to update to.
+Use `composer require --dev robuust/boost` in the [rollout steps](#rollout) below so Composer selects a compatible release. Projects pinned to `dev-develop` cannot follow the release update workflow.
 
 No credentials are needed, also not in Docker builds or CI. Without a GitHub token, Composer reads this repository through GitHub's unauthenticated API, which allows 60 requests per hour per IP address; a shared CI runner that hits that limit needs a GitHub token in `COMPOSER_AUTH`. Heroku builds run with `--no-dev`, so they never install the package.
 
