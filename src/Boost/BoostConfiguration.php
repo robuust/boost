@@ -22,7 +22,6 @@ final class BoostConfiguration
     public const INERTIA_SKILLS = [
         'design-slice-inertia',
         'inertia-best-practices',
-        'inertia-patterns',
         'vue-vitest-coverage',
     ];
 

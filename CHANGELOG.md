@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0 (2026-12-15)
+
+### Changed
+
+- `inertia-best-practices` now includes the guidance from `inertia-patterns` on forms, dialogs, validation, search and page data.
+- The Laravel and Vue guidelines clarify how to preserve stored values, expose relationships, check permissions, index searches and verify form submissions.
+
+### Upgrade
+
+- Replace references to `inertia-patterns` with `inertia-best-practices`. If you use Vue Components, upgrade to a package version that points to the consolidated skill first or alongside Boost. Install Composer and JavaScript dependencies, run `vendor/bin/robuust-agents sync` and verify the expected skills for both agents.
+
 ## 0.3.2 (2026-12-13)
 
 ### Added

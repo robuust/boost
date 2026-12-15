@@ -1,9 +1,9 @@
 ---
 name: vue-vitest-coverage
 description: Write or fix Vue component specs and coverage when the user explicitly requests Vitest or frontend unit-test work.
-compatibility: Designed for Open AI Codex (or similar products)
 metadata:
   author: rutgerbakker
+  compatibility: Designed for OpenAI Codex (or similar products)
   version: "1.0"
 ---
 
@@ -54,6 +54,15 @@ Avoid these by default:
 - Re-testing authorization, routing, validation, resources, or database-backed formatting already covered by Laravel/Inertia feature tests.
 - Brittle assertions on exact whitespace, punctuation-only formatting, generated class order, or implementation details that are invisible to users.
 - Snapshot tests unless the repository already relies on them for the same purpose.
+
+## Form submissions
+
+- Fill the rendered fields and activate the actual submit control. Assert the HTTP method, destination and relevant payload at the submission boundary. Replacing `wrapper.vm.form.submit` or emitting `modal:save` directly bypasses the interaction a user relies on.
+- Keep the required slots, events and HTML form association intact in dialog stubs, including the footer. Exercise the visible success and failed submission paths, such as closing on success and retaining edits with visible errors on failure. Leave server-side validation rules to Laravel tests.
+
+## Permission-dependent UI
+
+Use the permissions the authenticated page actually receives. For a control that requires manage access, check a read-only user and a user with the required permissions, including applicable route-group permissions. A fixture labelled “Admin” with an empty permissions list cannot represent an administrator who receives all permissions. Assert the visible action or navigation change and leave server-side enforcement to feature tests.
 
 ## Workflow
 

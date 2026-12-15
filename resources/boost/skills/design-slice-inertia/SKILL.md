@@ -1,9 +1,9 @@
 ---
 name: design-slice-inertia
 description: Implement a design reference as Laravel, Inertia, and Vue UI. Use for screen or component slicing from Figma, screenshots, or wireframes.
-compatibility: Designed for Open AI Codex (or similar products)
 metadata:
   author: rutgerbakker
+  compatibility: Designed for OpenAI Codex (or similar products)
   version: "2.1"
 ---
 
@@ -23,7 +23,7 @@ Deliver the requested UI with the project's components, data contracts, and styl
 
 - Inspect the target page/component, its closest existing counterpart, theme, and relevant backend resource. Determine installed Laravel/Inertia/Vue versions from project metadata or Laravel Boost; follow that version rather than imposing a newer major.
 - Before implementation decisions about Laravel/Inertia behavior, consult relevant Laravel Boost documentation. For Inertia behavior, read and apply the project's available `inertia-vue-development` skill or equivalent version-specific implementation guidance. Reuse relevant documentation and skill guidance already verified in this session; styling or copy-only changes do not require a new lookup.
-- For Inertia forms, validation, submission state, or page/layout props, use [inertia-patterns](../inertia-patterns/SKILL.md) for ownership choices, version-checked documentation, and review of the changed flow.
+- For Inertia forms, validation, submission state or page and layout props, follow [inertia-best-practices](../inertia-best-practices/SKILL.md) for ownership, version checks and review of the changed flow.
 - For a Figma URL or node, use the installed Figma design-to-code skill (currently `figma:figma-design-to-code`) for design retrieval and assets. Follow its tool prerequisites. For a supplied screenshot or wireframe, inspect it directly; Figma access is unnecessary.
 - For semantic HTML, labels, keyboard and focus behavior, follow [`a11y`](../a11y/SKILL.md): accessibility stays native-first and within the slice's scope.
 - For `@robuust-digital/vue-components`, use the `vue-components-mcp` skill (shipped with `@robuust-digital/vue-components`) to resolve the components and tokens being used.

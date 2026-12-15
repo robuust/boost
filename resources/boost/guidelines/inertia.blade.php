@@ -1,9 +1,9 @@
 @if (\Robuust\Boost\Stack::current()->usesInertia())
 # Robuust Inertia
 
-- Before changing Laravel + Vue Inertia behavior (forms, responses, props, dialogs), load the `inertia-best-practices` skill and follow it, with `inertia-patterns` for the detailed patterns.
+- Before changing Laravel + Vue Inertia behavior (forms, responses, props, dialogs), follow `inertia-best-practices` and its references for the affected interaction.
 - When the skill leaves a choice open, ask the developer, apply their decision and submit the agreed convention to `robuust/boost` as a pull request in the same task, as the skill describes.
-- Never edit the generated copies of these skills in `.agents/skills` or `.claude/skills`; the next sync overwrites them.
+- Never edit generated skills in `.agents/skills` or `.claude/skills`. The next sync overwrites them.
 - Keep defensive programming to a minimum: no speculative guards, silent fallbacks, broad exception handling or duplicate validation for states excluded by established contracts. Necessary validation at untrusted boundaries remains required.
 - Follow the closest existing page or component pattern before inventing local state, especially for status maps, table rows, filters and date formatting.
 @if (null === \Robuust\Boost\Stack::current()->craftMajor())
@@ -26,6 +26,9 @@ Use native PHP functions for primitive string and regex or array parsing, static
 ## Inject application collaborators
 Inject application collaborators through constructors or container-invoked methods. Reserve `app()` for framework context and infrastructure container boundaries.
 
+## Respect package action contracts
+When a package owns the endpoint and invokes an application action, preserve its signature, lifecycle, error bags and response contract. If it passes raw input to the action for validation, validate it there and use only validated values. Do not add a route, controller or Form Request solely to reproduce a package-owned endpoint.
+
 ## Name stored attributes after their columns
 A stored model attribute matches its database column name, which is the canonical application key. Frontend consumers adapt to that key. Use a different resource key only for a genuinely computed or semantically distinct value, or for explicit external API compatibility.
 
@@ -37,7 +40,7 @@ Add a PHPDoc block to every new or modified method. Start with one concise summa
 # Laravel HTTP layer
 
 ## Use Form Requests for validation
-Validate HTTP input with dedicated Form Request classes; do not validate inline in controllers.
+Validate input for application-owned HTTP endpoints with dedicated Form Request classes. Do not validate inline in controllers.
 
 ## Retrieve request values by source and type
 Use `query()` for uncoerced query-string filters. When coercion or fluent string normalization is required, prefer Laravel request getters such as `string()`, `integer()`, `enum()`, `date()` and `boolean()` over Symfony parameter-bag getters. Typed getters coerce input; validate input separately when the endpoint requires validation. Avoid generic `input()` and `get()` when the input source or expected type is known.
@@ -92,6 +95,9 @@ When custom validation attribute names or request-specific messages are needed, 
 ## Include relationships according to the resource contract
 Access relationships directly when the resource contract requires them; use `whenLoaded()` for relationships whose presence varies by caller. `whenLoaded()` requires an Eloquent model-backed resource; do not use it on already serialized arrays.
 
+## Use one serialized key per relationship
+Keep Eloquent relationship methods in camelCase and expose each relationship under its snake_case key, for example `workOrders()` as `work_orders`. When both sides ship together, update the resource and its consumers together. Do not emit duplicate keys or read both spellings in the client. Update affected tests when authorized, otherwise report outdated expectations. Never add production compatibility code for test fixtures. Keep a temporary alias only for an identified, independently released consumer with a documented removal condition.
+
 ## Extend resource base arrays
 When a resource extends its model serialization, spread `parent::toArray($request)` and append the resource-specific fields.
 
@@ -115,7 +121,9 @@ Register model lifecycle hooks in `protected static booted()` methods rather tha
 Define accessors and mutators with methods returning `Attribute`; do not add legacy `getXxxAttribute()` or `setXxxAttribute()` methods. When converting legacy accessors, preserve their caching behavior: `Attribute` caches object-valued results by default, so use `withoutObjectCaching()` for computed collections that must be recalculated on each access. Do not disable object caching universally or confuse it with relationship or permission caching.
 
 ## Model list search
-For searchable list models in a project with a `HasSearch` trait, use it and declare the searchable columns on the model. When adding or changing searchable columns, add database indexes that support the search operator and query shape; `%ilike%` searches require PostgreSQL trigram indexes.
+For searchable list models in a project with a `HasSearch` trait, use it and declare the searchable columns on the model. When adding or changing search functionality, review the entire affected query, including existing search columns and indexes. Add missing indexes that support the database engine, operator and query shape. PostgreSQL `ILIKE '%term%'` searches require trigram indexes. Weigh separate and multicolumn GIN indexes against selectivity and write cost. Avoid redundant indexes and report gaps outside the affected search separately.
+
+Use reversible migrations and account for locking and recovery after interruption. When verification is authorized, compare representative search results and query plans in isolation before and after the change.
 
 ## Define polymorphic ownership on models
 Represent persisted `*_type` and `*_id` pairs with `morphTo` and add inverse `morphOne` or `morphMany` relationships only where application code needs them. When a record has no morph owner, define the ordinary keyed relationship matching its stored columns so callers can eager load the complete graph.
@@ -132,7 +140,7 @@ Place reusable persisted transformations in `app/Casts`. Keep serialization and 
 # Laravel enums
 
 ## Use backed application enums
-Define application enums as string- or int-backed enums in `app/Enums`, with PascalCase case names. For int-backed status enums, use negative integers for rejected statuses and assign initial values in increments of 100 (100, 200, 300), leaving room for intermediate steps without renumbering.
+Define application enums as string- or int-backed enums in `app/Enums`, with PascalCase case names. For new int-backed status enums, use negative integers for rejected statuses and assign initial values in increments of 100 (100, 200, 300), leaving room for intermediate steps. When extending an existing enum, preserve its backing values and follow its numbering scheme. Never renumber existing cases as a style change.
 
 ## Serialize Inertia enums with Arrayable
 When an enum crosses an Inertia boundary, implement an `Arrayable` label/value contract and pass enum cases directly instead of rebuilding option maps.
@@ -181,7 +189,7 @@ When an OpenAPI generator is configured, keep its metadata in sync with route, r
 # Feature tests
 
 ## Assert successful mutations have no errors
-After a successful form mutation, call `assertSessionHasNoErrors()` before asserting the success response or persisted state.
+For successful session-backed form submissions, call `assertSessionHasNoErrors()` first. Assert the response or redirect target when it is part of the contract, then verify the intended effect, such as a persisted change, stored file or dispatched job. A redirect alone does not prove that the mutation succeeded.
 
 ## Isolate database-refresh tests
 When test execution is authorized, make sure tests using database refresh traits such as `RefreshDatabase` run against an isolated testing database or environment. Never run them against the development database.
@@ -210,7 +218,7 @@ Use the native Inertia `<Form>` component with named inputs and generated Wayfin
 Every dynamic `:key` includes a stable semantic prefix that identifies the rendered collection or component context. Prefer domain identifiers over array indexes, for example ``:key="`action-${action.value}`"``. Never use an array index solely to satisfy this convention.
 
 ## Resolve UI capabilities client-side
-When the project has a `usePermissions` composable, use it for UI-only permission checks on authenticated pages. Do not add backend capability props solely to control frontend visibility; server-side route and policy authorization remains required.
+When the project has a `usePermissions` composable, use it for UI-only permission checks on authenticated pages. Check the permissions required by both the destination and its enclosing route groups. Use permissions instead of role names and apply the same checks to desktop and mobile navigation, including on shared pages. Do not duplicate complex policies in Vue or add backend capability props solely to control frontend visibility. Always enforce access on the server.
 
 ## Use canonical Tailwind utilities
 Use the canonical utility when the tooling suggests one, for example `aspect-106/99` instead of `aspect-[106/99]`.
@@ -230,7 +238,7 @@ Declare each page layout in `defineOptions` and compose persistent layouts there
 # Vue components
 
 ## Use declarative Inertia forms in dialogs
-When a shared Drawer or Modal supports `:as="Form"`, use the native Inertia Form integration instead of a local submission wrapper.
+For ordinary forms, use `:as="Form"` when the installed Drawer or Modal forwards the required props, events and scoped slots. Otherwise compose an explicit `<Form>`. Verify that named fields and the actual submit button belong to the same HTML form, including across Teleport. Keep one owner for submission, errors and processing. Use `useForm` for a concrete programmatic need such as a selection spanning pages or actions with different completion behavior. Multiple buttons alone do not justify it.
 
 ## Model component-owned v-model state
 Use `defineModel()` for component-owned `v-model` contracts. Avoid computed pass-through adapters that do not transform the model value.
