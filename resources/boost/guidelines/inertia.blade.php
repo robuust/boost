@@ -23,6 +23,9 @@ Use `array_map` for simple array-to-array value transforms, Collection pipelines
 ## Choose string APIs by operation
 Use native PHP functions for primitive string and regex or array parsing, static `Str` methods for single Laravel-specific helpers, and `Str::of` for fluent string-only normalization chains.
 
+## Match date operations to the required precision
+Prefer Carbon methods and existing project macros for date arithmetic, comparison and formatting. Use `isSameDay()` for calendar days and `equalTo()` for exact instants. Keep date objects until an operation needs another representation, such as a grouping or sort key, serialized value or display label. Avoid formatting a date only to parse it again.
+
 ## Inject application collaborators
 Inject application collaborators through constructors or container-invoked methods. Reserve `app()` for framework context and infrastructure container boundaries.
 
@@ -207,6 +210,9 @@ Use `@robuust-digital/vue-components` before creating local UI primitives. Add l
 
 ## Use generated frontend route contracts
 When the project has Wayfinder, use its generated functions from `@/routes` and `@/actions` for URLs and endpoint actions. Do not construct URLs by hand.
+
+## Match date operations to the required precision
+Prefer the project's date library for arithmetic and comparisons. Distinguish calendar days from exact instants. For example, adding one calendar day can differ from adding 24 hours across a daylight saving change. Keep date objects until an operation needs another representation, such as a grouping or sort key, serialized value or display label. Avoid formatting a date only to parse it again.
 
 ## Format display values with useIntl
 Format user-facing dates, times, numbers and currency with the project's `useIntl` composable when it has one.

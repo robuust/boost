@@ -6,6 +6,7 @@
 
 - `inertia-best-practices` now includes the guidance from `inertia-patterns` on forms, dialogs, validation, search and page data.
 - The Laravel and Vue guidelines clarify how to preserve stored values, expose relationships, check permissions, index searches and verify form submissions.
+- The Laravel and Vue guidelines explain when to compare calendar days or exact instants and when to convert dates to strings.
 
 ### Upgrade
 
